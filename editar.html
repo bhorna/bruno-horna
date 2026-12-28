@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Editor de contenido · Bruno Horna</title>
+  <link rel="stylesheet" href="editor.css">
+  <script src="docs/icons.js" defer></script>
+  <script src="docs/contenido/datos.js" defer></script>
+  <script src="editor.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">BH</span>
+        <strong>Bruno Horna</strong>
+      </div>
+      <a class="site-link" href="docs/index.html?demo=0" target="_blank" rel="noopener">
+        <span>Abrir sitio</span><span data-icon="ArrowUpRight"></span>
+      </a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <h1 id="page-title">Editor de contenido</h1>
+        <div class="draft-status" id="draft-status" role="status">
+          <span class="status-dot" aria-hidden="true"></span><span id="status-text">Cargando contenido…</span>
+        </div>
+      </div>
+      <div class="file-actions">
+        <button class="button" id="import" type="button" disabled><span data-icon="Upload"></span> Importar</button>
+        <button class="button primary" id="export" type="button" disabled><span data-icon="Download"></span> Descargar datos.js</button>
+        <input type="file" id="import-file" accept=".js,text/javascript,application/javascript" hidden>
+      </div>
+    </section>
+    <p class="publish-help">Para publicar los cambios, reemplazá <code>contenido/datos.js</code> en el repositorio por el archivo descargado.</p>
+    <div class="mobile-views" aria-label="Vista del editor" role="group">
+      <button type="button" id="show-editor" aria-pressed="true"><span data-icon="Pencil"></span> Editar</button>
+      <button type="button" id="show-preview" aria-pressed="false"><span data-icon="Eye"></span> Vista previa</button>
+    </div>
+    <div class="workspace" id="workspace">
+      <section class="editor-panel" aria-label="Contenidos">
+        <nav class="sections" aria-label="Secciones del sitio">
+          <button class="section-button" type="button" data-section="channel" aria-pressed="false" disabled><span data-icon="Radio"></span> Canal</button>
+          <button class="section-button" type="button" data-section="events" aria-pressed="true" disabled><span data-icon="CalendarDays"></span> Eventos</button>
+          <button class="section-button" type="button" data-section="links" aria-pressed="false" disabled><span data-icon="Link2"></span> Links</button>
+          <button class="section-button" type="button" data-section="instagram" aria-pressed="false" disabled><span data-icon="Instagram"></span> Instagram</button>
+          <button class="section-button" type="button" data-section="tiktok" aria-pressed="false" disabled><span data-icon="TikTok"></span> TikTok</button>
+          <button class="section-button" type="button" data-section="profile" aria-pressed="false" disabled><span data-icon="UserRound"></span> Perfil</button>
+        </nav>
+        <div class="panel-content" id="panel"></div>
+      </section>
+      <section class="preview-panel" aria-labelledby="preview-title">
+        <div class="preview-heading">
+          <span data-icon="Eye"></span>
+          <h2 id="preview-title">Vista previa</h2>
+        </div>
+        <iframe id="preview" title="Vista previa del sitio de Bruno Horna" referrerpolicy="no-referrer"></iframe>
+      </section>
+    </div>
+    <noscript>Activá JavaScript en el navegador para editar el contenido.</noscript>
+  </main>
+  <dialog class="editor-dialog" id="edition" aria-labelledby="dialog-title">
+    <form id="edit-form" novalidate>
+      <div class="dialog-head">
+        <h2 id="dialog-title"></h2>
+        <button type="button" class="icon-button" id="close-dialog" aria-label="Cerrar"><span data-icon="X"></span></button>
+      </div>
+      <div class="dialog-content" id="fields"></div>
+      <div class="dialog-actions">
+        <button type="button" class="button" id="cancel-dialog">Cancelar</button>
+        <button type="submit" class="button primary" id="apply"><span data-icon="Check"></span> Aplicar cambios</button>
+      </div>
+    </form>
+  </dialog>
+  <p class="notice" id="notice" role="status" hidden></p>
+</body>
+</html>

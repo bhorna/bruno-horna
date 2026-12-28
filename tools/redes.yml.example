@@ -1,0 +1,66 @@
+name: Actualizar publicaciones
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */12 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bruno-feed
+  cancel-in-progress: false
+
+jobs:
+  sincronizar:
+    if: github.ref_name == github.event.repository.default_branch && vars.ENABLE_SOCIAL_SYNC == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - run: node --test tools/social.test.mjs
+
+      - name: Consultar las APIs
+        id: sync
+        continue-on-error: true
+        run: node tools/social.mjs
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ vars.INSTAGRAM_USER_ID }}
+          TIKTOK_ACCESS_TOKEN: ${{ secrets.TIKTOK_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN: ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_SECRET_WRITER: ${{ secrets.TIKTOK_SECRET_WRITER }}
+
+      - name: Guardar las publicaciones actualizadas
+        working-directory: docs
+        env:
+          FEED_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ -f feed.js ]; then
+            git add -- feed.js
+          fi
+          if [ -d assets/feed ] || git ls-files -- assets/feed | grep -q .; then
+            git add -A -- assets/feed
+          fi
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Actualizar las publicaciones recientes'
+          git push origin "HEAD:refs/heads/$FEED_BRANCH"
+
+      - name: Marcar problemas de sincronización
+        if: steps.sync.outcome == 'failure'
+        run: exit 1
