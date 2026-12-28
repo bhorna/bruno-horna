@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="La agenda de Bruno Horna. Encontrá fechas de música electrónica, flyers, entradas y los últimos videos de la escena.">
-<title>Bruno Horna — Eventos y links</title>
+<meta name="description" content="La agenda de Bruno Horna. Encontrá fechas de música electrónica, entradas, mi playlist de Spotify y los últimos videos de la escena.">
+<title>Bruno Horna — Eventos, links y playlist</title>
 <link rel="icon" href="icon.svg">
-<link rel="stylesheet" href="site.css?v=club-2">
+<link rel="stylesheet" href="site.css?v=club-3">
 <script>
 try{document.documentElement.dataset.tema=localStorage.getItem('bruno:tema')||'auto'}catch{}
 </script>
@@ -32,7 +32,23 @@ try{document.documentElement.dataset.tema=localStorage.getItem('bruno:tema')||'a
 <nav id="barra" aria-label="Principal"></nav>
 <div class="acciones" id="acciones"></div>
 </div></header>
-<main id="contenido"></main>
+<main id="contenido">
+  <div id="agenda"></div>
+  <section class="limite" id="spotify" aria-labelledby="spotify-titulo">
+    <div class="fila">
+      <h2 class="titulo" id="spotify-titulo">Mi playlist</h2>
+      <a class="ver" href="https://open.spotify.com/playlist/682IK5bGGeu8hjeKUmycMt" target="_blank" rel="noopener noreferrer">
+        Abrir en Spotify
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10M7 17 17 7"/></svg>
+      </a>
+    </div>
+    <iframe title="Indie Dance AL FALLO en Spotify" loading="lazy" height="352"
+      src="https://open.spotify.com/embed/playlist/682IK5bGGeu8hjeKUmycMt?theme=0"
+      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+      referrerpolicy="no-referrer" allowfullscreen></iframe>
+  </section>
+  <div id="publicaciones"></div>
+</main>
 <footer id="contacto"></footer>
 <nav id="movil" aria-label="Menú inferior"></nav>
 <dialog id="ventana" aria-labelledby="dlgTitle"></dialog>
@@ -42,6 +58,6 @@ try{document.documentElement.dataset.tema=localStorage.getItem('bruno:tema')||'a
 <script src="contenido/datos.js"></script>
 <script src="feed.js"></script>
 <script src="icons.js"></script>
-<script src="web.js?v=club-2"></script>
+<script src="web.js?v=club-3"></script>
 </body>
 </html>

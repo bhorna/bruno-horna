@@ -30,7 +30,7 @@ const day=s=>new Date(s+'T12:00:00Z')
 const month=s=>['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][day(s).getUTCMonth()]
 const fullDate=e=>fmt.format(day(e.date))+(e.end&&e.end!==e.date?' al '+fmt.format(day(e.end)):'')
 const locationText=e=>[e.venue,e.city,e.province!==e.city?e.province:''].filter(Boolean).join(' · ')
-const navItems=[['eventos','Eventos','Ticket'],['links','Mis links','Link2'],['redes','Redes','Layers'],['contacto','Contacto','AtSign']]
+const navItems=[['eventos','Eventos','Ticket'],['links','Mis links','Link2'],['spotify','Playlist','CirclePlay'],['redes','Redes','Layers'],['contacto','Contacto','AtSign']]
 const designList=[['club','Club','LayoutGrid'],['cartelera','Cartelera','Layers'],['panorama','Panorama','PanelTop']]
 const themeList=[['auto','Sistema','Monitor'],['light','Claro','Sun'],['dark','Oscuro','Moon']]
 let theme=read('tema','auto')
@@ -40,7 +40,8 @@ const isDemo=()=>!published&&model.demo
 let saved=[]
 try{const x=JSON.parse(read('guardados','[]'));if(Array.isArray(x)) saved=x}catch{}
 const modal=$('#ventana'), detail=$('#ficha')
-const home=$('main')
+// El reproductor queda montado cuando se redibujan la agenda y las redes.
+const home=$('#agenda')
 const profileName=s=>String(s||'').trim().replace(/^@/,'').replace(/[^\w.-]/g,'')
 const now=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Argentina/Buenos_Aires',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
 const picture=(src,alt='',lazy=true)=>`<img src="${address(src,true)}" alt="${esc(alt)}" ${lazy?'loading="lazy"':''} decoding="async" draggable="false">`
@@ -259,8 +260,8 @@ function render(){
  home.innerHTML=channelBanner()+
  rail('eventos','Eventos recomendados','destacados',featured.map(hero).join(''),allLinks('featured')+autoplayButton('eventos'))+
  rail('proximos','Próximos eventos','proximos',upcoming.map(upcomingCard).join(''),allLinks('all'))+
- rail('links','Mis links','links',links.map(linkCard).join(''),allLinks('links'))+
- socialSection()
+ rail('links','Mis links','links',links.map(linkCard).join(''),allLinks('links'))
+ $('#publicaciones').innerHTML=socialSection()
  $('#contacto').innerHTML=footer(date.slice(0,4))
  ro?.disconnect();signal?.abort();signal=new AbortController()
  ro=new ResizeObserver(entries=>entries.forEach(t=>updateRail(t.target)))
@@ -483,10 +484,13 @@ async function loadSample(){
 }
 async function start(){
  if(!editor&&/^https?:$/.test(location.protocol)){
+  home.setAttribute('aria-busy','true')
   home.innerHTML='<p class="limite vacio" role="status">Cargando agenda…</p>'
   const publication=await loadPublication()
   if(!publication){
    home.innerHTML='<p id="eventos" class="limite vacio" role="status">No pudimos cargar la agenda. Volvé a intentar en unos minutos.</p>'
+   home.removeAttribute('aria-busy')
+   if(location.hash==='#spotify')$('#spotify').scrollIntoView({behavior:'instant'})
    return
   }
   if(publication.version>0){
@@ -495,6 +499,8 @@ async function start(){
   }else await loadSample()
  }else if(!editor)await loadSample()
  render()
+ home.removeAttribute('aria-busy')
+ updateNav()
  const anchor=location.hash.slice(1)
  if(anchor)document.getElementById(anchor)?.scrollIntoView({behavior:'instant'})
  addEventListener('scroll',updateNav,{passive:true})

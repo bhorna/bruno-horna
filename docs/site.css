@@ -48,6 +48,9 @@ header{border-bottom:1px solid var(--line)}
 #movil{display:none}
 section{margin-bottom:var(--section);min-width:0}
 main{padding-top:clamp(30px,3.1vw,56px)}
+#agenda[aria-busy=true]+#spotify{display:none}
+#spotify iframe{width:100%;display:block;border:0;border-radius:12px;background:var(--soft)}
+#spotify .ver{white-space:nowrap}
 #canal{margin-bottom:clamp(30px,3.15vw,52px)}
 .invitacion{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(13px,1.1vw,18px);min-height:clamp(145px,13vw,216px);padding:clamp(18px,1.6vw,28px) clamp(26px,2.7vw,46px);border-radius:var(--round);overflow:hidden;background:#141414;color:white;box-shadow:inset 0 0 0 1px #ffffff22}
 .invitacion img,.invitacion:before{position:absolute;inset:0;z-index:-2;object-position:50% 50%;transition:transform .45s ease}
@@ -339,7 +342,8 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(5px)}
 /* En tamaños intermedios el formato de fecha es una sola línea de lectura. */
 @container(width < 310px){.caratula .hero-info{right:5.3cqw;bottom:calc(5.3cqw + 46px)}.caratula .boton{left:5.3cqw;right:auto;min-height:34px}.caratula .hero-info .lugar{margin-top:2px}}
 @media(min-width:721px) and (max-width:900px){#barra{display:flex;gap:15px;font-size:14px}.acciones{gap:1px}.icono{width:32px}.cabecera{gap:8px}.marca{font-size:18px}}
-@media (max-width:760px) and (min-width:721px){#barra a:nth-child(3){display:none}}
+@media (min-width:721px) and (max-width:780px){#barra{gap:11px;font-size:13px}.divisor{margin:0 3px}}
+@media (min-width:901px) and (max-width:980px){#barra{gap:17px}.cabecera{gap:16px}}
 @media (min-width:1800px){.pista{mask-image:linear-gradient(90deg,transparent,black calc(var(--inset) - 50px), black calc(100% - var(--inset) + 50px),transparent)}}
 @container (min-width:310px) and (max-width:390px){
  .caratula .boton{min-height:37px;padding-inline:13px}
