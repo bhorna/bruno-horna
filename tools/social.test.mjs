@@ -111,12 +111,12 @@ test('Instagram resuelve la cuenta profesional, ordena, limita y elige la portad
   assert.deepEqual(await sync({ env: instagramConfig, fetcher }), { changed: true, failures: 0 });
   assert.equal(mediaRequests, 1);
   const { instagram, tiktok } = await read();
-  assert.equal(instagram.length, 8);
+  assert.equal(instagram.length, 6);
   assert.equal(instagram[0].title, 'Portada <nueva>');
   assert.match(instagram[0].image, /^assets\/feed\/instagram-12-[a-f0-9]{16}\.png$/);
   assert.equal(instagram[0].date, '2026-12-12T15:00:00.000Z');
   assert.deepEqual(await readFile(join(root, instagram[0].image)), png);
-  assert.equal(instagram[7].title, 'Portada 5');
+  assert.equal(instagram[5].title, 'Portada 7');
   assert.equal(instagram[0].url, 'https://www.instagram.com/p/publicacion12/');
   assert.deepEqual(tiktok, []);
   const output = await readFile(path, 'utf8');

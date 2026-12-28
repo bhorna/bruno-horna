@@ -108,19 +108,69 @@ function autoplayButton(id){
  const paused=pausedRails.has(id)
  return button(act,paused?play:pause,paused?'Play':'Pause','round',17)
 }
-function getPosts(){
- // Mantener el orden elegido en cada red y ordenar por fecha las publicaciones sincronizadas.
- const pinned=[],recent=[],used=new Set()
- const types=['instagram','tiktok']
- function add(post,type,list){
-  if(!post?.url||(!isDemo()&&used.has(post.url)))return
-  used.add(post.url)
-  list.push({post,type})
+const socialHandles={instagram:'brunohorna',tiktok:'bruhorna'}
+const socialEndpoint=new URL('/api/social',publicUrl)
+const postLimit=6
+let socialFeeds={}
+function validSocial(type,feed){
+ if(feed?.handle!==socialHandles[type]||!Number.isFinite(feed.checked)||!Array.isArray(feed.posts)||feed.posts.length>postLimit)return false
+ const path=type==='instagram'?/^https:\/\/www\.instagram\.com\/(?:reel|p)\/([a-zA-Z0-9_-]{6,24})\/$/:/^https:\/\/www\.tiktok\.com\/@bruhorna\/video\/(\d{18,20})$/
+ return feed.posts.every(post=>{
+  const id=post?.url?.match?.(path)?.[1]
+  return id&&post.image===socialEndpoint.origin+'/social/'+type+'/'+id
+ })
+}
+function updateSocial(data){
+ let changed=false
+ for(const type of Object.keys(socialHandles)){
+  const feed=data?.[type]
+  if(!validSocial(type,feed))continue
+  if(!socialFeeds[type]||JSON.stringify(feed.posts)!==JSON.stringify(socialFeeds[type].posts))changed=true
+  socialFeeds[type]=feed
  }
- const n=Math.max(...types.map(t=>model[t]?.length||0))
- for(let i=0;i<n;i++)for(const type of types)add(model[type]?.[i],type,pinned)
- if(!published)for(const type of types)for(const post of window.BRUNO_FEED?.[type]||[])add(post,type,recent)
- return pinned.concat(recent.sort((a,b)=>Date.parse(b.post.date)-Date.parse(a.post.date)))
+ return changed
+}
+try{updateSocial(JSON.parse(read('ultimos-posts','{}')))}catch{}
+async function syncSocial(){
+ const ctrl=new AbortController()
+ const timeout=setTimeout(()=>ctrl.abort(),16000)
+ try{
+  const res=await fetch(socialEndpoint,{credentials:'omit',signal:ctrl.signal})
+  if(!res.ok)return
+  const changed=updateSocial(await res.json())
+  remember('ultimos-posts',JSON.stringify(socialFeeds))
+  if(changed&&$('#redes')){
+   const keepSocial=location.hash==='#redes'&&$('#redes').getBoundingClientRect().top<innerHeight
+   const old=$('#redes .pista')
+   if(old)ro?.unobserve(old)
+   $('#publicaciones').innerHTML=socialSection()
+   const track=$('#redes .pista')
+   if(track){wireRail(track);setupAutoplay('redes')}
+   if(keepSocial)$('#redes').scrollIntoView({block:'start',behavior:'instant'})
+   else if(location.hash==='#contacto'&&$('#contacto').getBoundingClientRect().top<innerHeight)$('#contacto').scrollIntoView({behavior:'instant'})
+   updateNav()
+  }
+ }catch{/* Sin conexión se conserva la última lectura válida de cada perfil. */}
+ finally{clearTimeout(timeout)}
+}
+function getPosts(){
+ const result=[]
+ for(const type of Object.keys(socialHandles)){
+  const handle=profileName(model.profile[type]).toLowerCase()
+  const pinned=isDemo()?[]:model[type]||[]
+  const local=[...(window.BRUNO_FEED?.[type]||[])].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))
+  const recent=handle===socialHandles[type]?(socialFeeds[type]?.posts??local):[]
+  const seen=new Set()
+  for(const post of [...pinned,...recent]){
+   if(!post?.url||!post.image)continue
+   const key=post.url.split(/[?#]/)[0].replace(/\/$/,'').replace('/reel/','/p/')
+   if(seen.has(key))continue
+   seen.add(key)
+   result.push({post,type})
+   if(seen.size===postLimit)break
+  }
+ }
+ return result
 }
 function postList(){
  return posts.filter(x=>x.type===selectedNetwork).map(postCard).join('')
@@ -133,8 +183,7 @@ function socialSection(){
  const profilesLine=`<div class="limite cuentas">${handles}</div>`
  if(!posts.length)return `<section id="redes" aria-labelledby="redes-titulo"><div class="fila limite"><h2 class="titulo" id="redes-titulo">Redes</h2></div>${profilesLine}</section>`
  const tabs=`<div class="limite redes-filtros" role="group" aria-label="Filtrar publicaciones">${types.map(type=>`<button type="button" class="chip" data-network="${type}" aria-pressed="${selectedNetwork===type}">${icon(profiles[type].name,16)}${profiles[type].name}</button>`).join('')}</div>`
- const demo=isDemo()?'<p class="limite muestras">Publicaciones de ejemplo</p>':''
- return rail('redes','Últimos posts','social',postList(),autoplayButton('redes'),profilesLine+demo,tabs)
+ return rail('redes','Últimos posts','social',postList(),autoplayButton('redes'),profilesLine,tabs)
 }
 function setupAutoplay(id){
  const section=$('#'+id)
@@ -319,7 +368,9 @@ function wireRail(track){
 }
 let activeNav=''
 function updateNav(){
- const key=window.scrollY+innerHeight>=document.documentElement.scrollHeight-12?'contacto':navItems.filter(([id])=>$('#'+id).getBoundingClientRect().top<=innerHeight*.32).at(-1)?.[0]||'eventos'
+ const end=window.scrollY+innerHeight>=document.documentElement.scrollHeight-12
+ const socialTarget=location.hash==='#redes'&&$('#redes').getBoundingClientRect().top>=-10
+ const key=end&&!socialTarget?'contacto':navItems.filter(([id])=>$('#'+id).getBoundingClientRect().top<=innerHeight*.32).at(-1)?.[0]||'eventos'
  if(activeNav===key&&$('#barra .activo'))return
  activeNav=key
  for(const a of $$('nav a')){const on=a.hash==='#'+key;a.classList.toggle('activo',on);if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')}
@@ -483,6 +534,7 @@ async function loadSample(){
  model=window.BRUNO
 }
 async function start(){
+ if(/^https?:$/.test(location.protocol))syncSocial()
  if(!editor&&/^https?:$/.test(location.protocol)){
   home.setAttribute('aria-busy','true')
   home.innerHTML='<p class="limite vacio" role="status">Cargando agenda…</p>'
@@ -504,5 +556,6 @@ async function start(){
  const anchor=location.hash.slice(1)
  if(anchor)document.getElementById(anchor)?.scrollIntoView({behavior:'instant'})
  addEventListener('scroll',updateNav,{passive:true})
+ addEventListener('hashchange',updateNav)
 }
 start()

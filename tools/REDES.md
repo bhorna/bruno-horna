@@ -1,6 +1,12 @@
 # Publicaciones recientes
 
-La sincronización en este repositorio está desactivada. Para configurarla, revisá la plantilla `tools/redes.yml.example` y copiala en `.github/workflows/redes.yml` cuando tengas los permisos y las credenciales necesarias.
+La web y el panel consultan `/api/social` en el servicio de la agenda. Muestran hasta seis publicaciones de @brunohorna en Instagram y seis de @bruhorna en TikTok. Las publicaciones que agregues a mano ocupan los primeros lugares. Las tarjetas enlazan a los posts originales.
+
+El servicio lee los perfiles públicos integrados de ambas redes. Cuando recibe una visita y pasaron 30 minutos desde la última consulta, actualiza las portadas en segundo plano. Si una red deja de responder o cambia su formato, conserva la última lectura válida y vuelve a intentar en cinco minutos. Si cambiás el usuario en el panel, se dejan de mostrar los posts automáticos del perfil anterior. Para sincronizar otra cuenta hay que actualizar también la configuración del servicio.
+
+## Opción de respaldo con las API oficiales
+
+La automatización de GitHub Actions es opcional y está desactivada. Para configurarla, revisá la plantilla `tools/redes.yml.example` y copiala en `.github/workflows/redes.yml` cuando tengas los permisos y las credenciales necesarias.
 
 La web lee `docs/feed.js`. Podés editarlo a mano o actualizarlo con las APIs oficiales de tus cuentas. El archivo asigna a `window.BRUNO_FEED` un objeto JSON con dos listas, `instagram` y `tiktok`. Cada publicación usa `title`, `url`, `image` y `date`. La fecha está en ISO 8601 y las portadas se guardan en `assets/feed/`.
 
@@ -31,6 +37,6 @@ El commit del workflow usa `GITHUB_TOKEN`. Para reflejarlo en GitHub Pages, ejec
 
 ## Qué se sincroniza
 
-- Hasta ocho publicaciones recientes por red. Instagram entrega fotos, carruseles y videos del perfil profesional. La portada de los videos sale de la miniatura de la API. TikTok entrega sus videos públicos. [Campos de Instagram](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media), [listado de TikTok](https://developers.tiktok.com/docs/en/tiktok-api-v2-video-list).
+- Hasta seis publicaciones recientes por red. Instagram entrega fotos, carruseles y videos del perfil profesional. La portada de los videos sale de la miniatura de la API. TikTok entrega sus videos públicos. [Campos de Instagram](https://developers.facebook.com/documentation/instagram-platform/reference/instagram-media), [listado de TikTok](https://developers.tiktok.com/docs/en/tiktok-api-v2-video-list).
 - Cada portada se verifica antes de publicarse. Si una descarga falla, el script reutiliza la portada local de esa publicación cuando está disponible. Si la lista de una red falla o sus resultados son inutilizables, conserva su última versión y puede actualizar la otra red. Un listado confirmado sin publicaciones deja vacía esa red.
 - La sincronización solo accede a las cuentas autorizadas. El token de Instagram, el cliente de TikTok y el permiso para renovar sus credenciales se usan durante la actualización. El navegador recibe el listado y las imágenes locales.

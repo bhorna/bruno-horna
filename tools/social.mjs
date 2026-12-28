@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const SITE_ROOT = fileURLToPath(new URL('../docs/', import.meta.url));
-const FEED_LIMIT = 8;
+const FEED_LIMIT = 6;
 const REQUEST_LIMIT = 20;
 const IMAGE_LIMIT = 4 * 1024 * 1024;
 const ASSET_DIR = 'assets/feed';
