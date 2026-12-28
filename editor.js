@@ -199,6 +199,8 @@
   function validateData(source) {
     // Las versiones anteriores a la cápsula solo guardaban el perfil y las listas.
     const withChannel = { channel: { url: "", image: "" }, ...source };
+    // La marca de muestra solo corresponde a la primera instalación.
+    if (typeof withChannel.mostrarMuestra === "boolean") delete withChannel.mostrarMuestra;
     exactKeys(withChannel, ["profile", "channel", "events", "links", "instagram", "tiktok"], "El archivo");
     const normalized = {
       profile: validateRecord(source.profile, profileFields, "Perfil"),
