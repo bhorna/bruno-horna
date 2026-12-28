@@ -5,7 +5,7 @@ if (window.BRUNO.mostrarMuestra && new URLSearchParams(location.search).get('dem
       "email": "contact@brunohorna.com",
       "instagram": "brunohorna",
       "tiktok": "bruhorna",
-      "design": "club",
+      "design": "cartelera",
       "hidePast": false
     },
     "events": [

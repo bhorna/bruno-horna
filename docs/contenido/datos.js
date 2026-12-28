@@ -4,7 +4,7 @@ window.BRUNO = {
     "email": "contact@brunohorna.com",
     "instagram": "brunohorna",
     "tiktok": "bruhorna",
-    "design": "club",
+    "design": "cartelera",
     "hidePast": true
   },
   "channel": {
