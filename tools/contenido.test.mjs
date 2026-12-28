@@ -11,7 +11,7 @@ async function data(file,key){
 const site=await data('contenido/datos.js','BRUNO')
 const feed=await data('feed.js','BRUNO_FEED')
 test('Canal de difusión y foto predeterminada',async()=>{
- await access(new URL('assets/club.webp',root))
+ await access(new URL('assets/img6.webp',root))
  if(!site.channel)return
  const {url,image}=site.channel
  assert.equal(typeof url,'string')

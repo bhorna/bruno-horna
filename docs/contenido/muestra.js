@@ -246,7 +246,7 @@ if (window.BRUNO.mostrarMuestra && new URLSearchParams(location.search).get('dem
     "demo": true,
     "channel": {
       "url": "",
-      "image": "assets/club.webp"
+      "image": "assets/img6.webp"
     }
   };
   document.title = "Bruno Horna — Vista de prueba";

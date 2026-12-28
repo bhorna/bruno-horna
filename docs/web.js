@@ -68,8 +68,8 @@ function channelBanner(){
  const label='Sumate a mi canal de difusión'
  const action=`Hacé click acá ${icon('ArrowUpRight',17,2.2)}`
  return `<section id="canal" class="limite" aria-labelledby="canal-titulo">
-  <div class="invitacion${!channel.image||channel.image==='assets/club.webp'?' foto-club':''}">
-   ${picture(channel.image||'assets/club.webp','',false)}
+  <div class="invitacion${!channel.image||channel.image==='assets/img6.webp'?' foto-club':''}">
+   ${picture(channel.image||'assets/img6.webp','',false)}
    <h2 id="canal-titulo">${label}</h2>
    ${ready?`<a class="canal-cta" href="${href}" ${exterior} aria-label="${label}">${action}</a>`:
      `<button type="button" class="canal-cta" data-act="channel-preview">${action}</button>`}

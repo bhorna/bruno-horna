@@ -53,10 +53,10 @@ main{padding-top:clamp(30px,3.1vw,56px)}
 .invitacion img,.invitacion:before{position:absolute;inset:0;z-index:-2;object-position:50% 50%;transition:transform .45s ease}
 .invitacion:before{content:"";z-index:-1;background:linear-gradient(90deg,#060606ed 0%,#080808bb 33%,#06060630 75%,#0606061a)}
 .invitacion img{object-position:center 42%}
-@media(min-width:721px){
- .invitacion.foto-club{background:#110806}
- .foto-club img{left:auto;width:68%;object-position:center 34%;mask-image:linear-gradient(90deg,transparent,#000 32%)}
-}
+.invitacion.foto-club{background:linear-gradient(105deg,#03060c 6%,#061938 58%,#073568)}
+.invitacion.foto-club img{left:auto;width:42%;object-position:center 31%;mask-image:linear-gradient(90deg,transparent,#000 34%)}
+@media(max-width:980px){.invitacion.foto-club img{width:51%}}
+@media(max-width:720px){.invitacion.foto-club img{width:66%;object-position:center 31%}}
 .invitacion h2{font-size:clamp(28px,2.75vw,46px);letter-spacing:-.04em;line-height:1.04;font-weight:710;text-wrap:balance}
 .canal-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 18px;min-height:42px;background:#fff;color:#111;font-size:15px;letter-spacing:-.012em;font-weight:650;border-radius:99px}
 .canal-cta:after{content:"";position:absolute;inset:0}
