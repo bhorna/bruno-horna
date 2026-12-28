@@ -30,7 +30,7 @@ const day=s=>new Date(s+'T12:00:00Z')
 const month=s=>['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][day(s).getUTCMonth()]
 const fullDate=e=>fmt.format(day(e.date))+(e.end&&e.end!==e.date?' al '+fmt.format(day(e.end)):'')
 const locationText=e=>[e.venue,e.city,e.province!==e.city?e.province:''].filter(Boolean).join(' · ')
-const navItems=[['eventos','Eventos','Ticket'],['links','Mis links','Link2'],['spotify','Playlist','CirclePlay'],['redes','Redes','Layers'],['contacto','Contacto','AtSign']]
+const navItems=[['eventos','Eventos','Ticket'],['links','Mis links','Link2'],['redes','Redes','Layers'],['contacto','Contacto','AtSign']]
 const designList=[['club','Club','LayoutGrid'],['cartelera','Cartelera','Layers'],['panorama','Panorama','PanelTop']]
 const themeList=[['auto','Sistema','Monitor'],['light','Claro','Sun'],['dark','Oscuro','Moon']]
 let theme=read('tema','auto')
