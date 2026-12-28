@@ -162,14 +162,32 @@ article{min-width:0;position:relative;container-type:inline-size}
  .cuentas a{font-size:13px}
 }
 .muestras{font-size:14px;color:var(--sub);margin-top:13px}
-#contacto{background:var(--text);color:var(--bg);padding:58px var(--inset) 32px;margin-top:62px}
-.pie{display:flex;align-items:center;justify-content:space-between;gap:25px;flex-wrap:wrap}
-.pie h2{font-size:clamp(42px,6vw,100px);line-height:1;letter-spacing:-.06em;font-weight:770}
+#contacto{margin-top:clamp(42px,6vw,94px);background:var(--soft);color:var(--text);border-radius:clamp(26px,3vw,50px) clamp(26px,3vw,50px) 0 0}
+.pie{padding:clamp(26px,3.4vw,58px) 0 24px}
+.linea-pie,.firma{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.linea-pie h2{display:flex;align-items:center;gap:12px;font-size:clamp(19px,1.65vw,26px);font-weight:635;letter-spacing:-.03em}
+.al-inicio,.copiar{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0}
+.al-inicio{border-radius:50%;color:var(--bg);background:var(--text)}
+.mail-pie{display:flex;align-items:center;justify-content:flex-start;gap:clamp(12px,1.6vw,32px);margin:clamp(22px,2.2vw,38px) 0 14px}
+.mail-pie a{display:inline-block;min-width:0;overflow-wrap:anywhere;font-size:clamp(25px,5.2vw,88px);line-height:1.09;font-weight:575;letter-spacing:-.049em}
+.copiar{color:var(--sub);border-radius:50%}
+.copiar svg{width:clamp(20px,2.1vw,32px);height:auto}
+.redes-pie,.redes-pie a{display:flex;align-items:center;gap:9px}
+.redes-pie{flex-wrap:wrap;gap:6px clamp(25px,2.5vw,44px)}
+.redes-pie a{min-height:44px;font-size:clamp(16px,1.25vw,21px);font-weight:590;letter-spacing:-.015em}
+.firma{border-top:1px solid color-mix(in srgb,var(--text) 18%,transparent);margin-top:clamp(26px,4.3vw,72px);padding-top:15px;font-size:14px;color:var(--sub)}
+.firma a{display:flex;align-items:center;min-height:44px;color:var(--text);width:clamp(118px,11vw,178px)}
+.firma a svg{width:100%}
+@media(hover:hover){
+ .copiar:hover{color:var(--text);background:var(--line)}
+ .redes-pie a:hover,.mail-pie a:hover{color:var(--sub)}
+ .al-inicio:hover svg{transform:translateY(-2px)}
+}
 .direcciones{display:flex;gap:12px;flex-wrap:wrap}
 .direcciones a,.mail{border:1px solid color-mix(in srgb,currentColor 32%,transparent);border-radius:42px;display:inline-flex;align-items:center;gap:10px;padding:12px 19px}
 .direcciones a:hover{background:var(--bg);color:var(--text)}
-.credito{display:flex;align-items:center;gap:12px;justify-content:space-between;margin-top:55px;padding-top:21px;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent);font-size:14px}
-.credito>a{display:flex;gap:8px;align-items:center}
+
+
 /* Opciones de lectura y navegación */
 html[data-design=panorama] .destacados{--card:calc((var(--width) - var(--gap))/2)}
 html[data-design=panorama] .caratula{aspect-ratio:1.68}
@@ -286,10 +304,22 @@ dialog::backdrop{background:#0008;backdrop-filter:blur(5px)}
  #movil a{display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:4px;min-height:54px;border-radius:42px;font-size:11px;letter-spacing:0;font-weight:625;color:var(--sub)}
  #movil a.activo{background:var(--text);color:var(--bg)}
  #aviso{bottom:112px}
- #contacto{padding:40px var(--space) calc(120px + env(safe-area-inset-bottom));margin-top:44px}
+ .pie{padding-bottom:calc(99px + env(safe-area-inset-bottom))}
+ .mail-pie{gap:4px;margin:20px -8px 8px 0}
+ .mail-pie a{font-size:clamp(21px,6.8vw,42px)}
+ .copiar{margin-left:auto}
+ .linea-pie h2 svg{width:29px}
+ .firma{font-size:13px;padding-top:10px}
+ .firma a{width:clamp(105px,31vw,144px)}
  .direcciones{gap:8px}.direcciones a{font-size:14px;padding:11px 15px}
- .credito{margin-top:34px}
- .dialogTop{padding-inline:18px}.cuerpo{padding-inline:18px}
+
+ .dialogTop{padding:18px 14px 13px 18px}.cuerpo{padding-inline:18px}
+ dialog .close,dialog .close:hover,.detalle>.close{width:44px;height:44px;border:0;border-radius:0;background:transparent;box-shadow:none}
+ dialog .close:focus-visible{outline-offset:-3px}
+ .detalle>.close{right:10px;top:10px;color:white}
+ .detalle>.close svg{filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
+ .detalle>.close:focus-visible{outline-color:white;box-shadow:inset 0 0 0 2px #111}
+ html[data-input=pointer] dialog .close:focus{outline:none;box-shadow:none}
  .resultado b{font-size:16px}.resultado small{font-size:13px}
  html[data-design=cartelera] .pista.destacados .caratula{aspect-ratio:auto}
 }

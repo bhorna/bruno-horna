@@ -1,5 +1,7 @@
 'use strict'
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
+document.addEventListener('pointerdown',()=>{document.documentElement.dataset.input='pointer'},true)
+document.addEventListener('keydown',()=>{document.documentElement.dataset.input='keyboard'},true)
 const doc=document.documentElement, pref=window.matchMedia('(prefers-reduced-motion: reduce)')
 const params=new URLSearchParams(location.search)
 const editor=params.get('preview')==='1' && parent!==window
@@ -7,12 +9,17 @@ const escapeHTML=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;'
 const esc=escapeHTML
 function read(k,fallback){try{return localStorage.getItem('bruno:'+k)||fallback}catch{return fallback}}
 function remember(k,v){try{localStorage.setItem('bruno:'+k,v)}catch{}}
+const publicUrl='https://bruno-horna-agenda.proud-field-9757.chatgpt.site/api/public'
+const publicCache='publicacion'
+const emptyPhoto='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
+let published=false
 function address(value,photo=false){
  const val=String(value||'').trim()
- if(photo && (/^assets\/[\w/.+@-]+$/i.test(val)||/^data:image\/(png|jpeg|jpg|webp|gif|avif);base64,[a-z0-9+/=]+$/i.test(val)))return esc(val)
+ if(photo&&val==='assets/img6.webp')return val
+ if(photo&&!published&&(/^assets\/[\w/.+@-]+$/i.test(val)||/^data:image\/(png|jpeg|jpg|webp|gif|avif);base64,[a-z0-9+/=]+$/i.test(val)))return esc(val)
  if(!photo&&/^#[a-z0-9-]+$/i.test(val))return esc(val)
- try{const u=new URL(val);if(u.protocol==='https:'||u.protocol==='http:')return esc(u.href)}catch{}
- return photo?'assets/img4.webp':'#contacto'
+ try{const u=new URL(val);if(u.protocol==='https:'||(!published&&u.protocol==='http:'))return esc(u.href)}catch{}
+ return photo?(published?emptyPhoto:'assets/img4.webp'):'#contacto'
 }
 const exterior='target="_blank" rel="noopener noreferrer"'
 const icon=(id,z=22,w=1.9)=>`<svg aria-hidden="true" width="${z}" height="${z}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${glyphs[id]||''}</svg>`
@@ -28,6 +35,8 @@ const designList=[['club','Club','LayoutGrid'],['cartelera','Cartelera','Layers'
 const themeList=[['auto','Sistema','Monitor'],['light','Claro','Sun'],['dark','Oscuro','Moon']]
 let theme=read('tema','auto')
 let model=window.BRUNO, events=[],featured=[],upcoming=[],links=[],profiles={},email='',design
+const designKey=()=>published?'design:publicado:'+model.profile.design:'design'
+const isDemo=()=>!published&&model.demo
 let saved=[]
 try{const x=JSON.parse(read('guardados','[]'));if(Array.isArray(x)) saved=x}catch{}
 const modal=$('#ventana'), detail=$('#ficha')
@@ -64,12 +73,13 @@ function channelBanner(){
  const channel=model.channel||{}
  const href=address(channel.url)
  const ready=href.startsWith('https://')
- if(!ready&&!editor&&!model.demo)return ''
+ if(!ready&&!editor&&!isDemo())return ''
+ const fallback=!channel.image||channel.image==='assets/img6.webp'
  const label='Sumate a mi canal de difusión'
  const action=`Hacé click acá ${icon('ArrowUpRight',17,2.2)}`
  return `<section id="canal" class="limite" aria-labelledby="canal-titulo">
-  <div class="invitacion${!channel.image||channel.image==='assets/img6.webp'?' foto-club':''}">
-   ${picture(channel.image||'assets/img6.webp','',false)}
+  <div class="invitacion${fallback?' foto-club':''}">
+   ${channel.image||fallback?picture(channel.image||'assets/img6.webp','',false):''}
    <h2 id="canal-titulo">${label}</h2>
    ${ready?`<a class="canal-cta" href="${href}" ${exterior} aria-label="${label}">${action}</a>`:
      `<button type="button" class="canal-cta" data-act="channel-preview">${action}</button>`}
@@ -102,13 +112,13 @@ function getPosts(){
  const pinned=[],recent=[],used=new Set()
  const types=['instagram','tiktok']
  function add(post,type,list){
-  if(!post?.url||(!model.demo&&used.has(post.url)))return
+  if(!post?.url||(!isDemo()&&used.has(post.url)))return
   used.add(post.url)
   list.push({post,type})
  }
  const n=Math.max(...types.map(t=>model[t]?.length||0))
  for(let i=0;i<n;i++)for(const type of types)add(model[type]?.[i],type,pinned)
- for(const type of types)for(const post of window.BRUNO_FEED?.[type]||[])add(post,type,recent)
+ if(!published)for(const type of types)for(const post of window.BRUNO_FEED?.[type]||[])add(post,type,recent)
  return pinned.concat(recent.sort((a,b)=>Date.parse(b.post.date)-Date.parse(a.post.date)))
 }
 function postList(){
@@ -122,7 +132,7 @@ function socialSection(){
  const profilesLine=`<div class="limite cuentas">${handles}</div>`
  if(!posts.length)return `<section id="redes" aria-labelledby="redes-titulo"><div class="fila limite"><h2 class="titulo" id="redes-titulo">Redes</h2></div>${profilesLine}</section>`
  const tabs=`<div class="limite redes-filtros" role="group" aria-label="Filtrar publicaciones">${types.map(type=>`<button type="button" class="chip" data-network="${type}" aria-pressed="${selectedNetwork===type}">${icon(profiles[type].name,16)}${profiles[type].name}</button>`).join('')}</div>`
- const demo=model.demo?'<p class="limite muestras">Publicaciones de ejemplo</p>':''
+ const demo=isDemo()?'<p class="limite muestras">Publicaciones de ejemplo</p>':''
  return rail('redes','Últimos posts','social',postList(),autoplayButton('redes'),profilesLine+demo,tabs)
 }
 function setupAutoplay(id){
@@ -201,10 +211,32 @@ function contactLinks(){
  return `<div class="direcciones">${email?`<a href="mailto:${esc(email)}">${icon('Mail',19)}${esc(email)}</a>`:''}
  ${Object.values(profiles).filter(p=>p.handle.length>1).map(p=>`<a href="${p.url}" ${exterior}>${icon(p.name,20)}${esc(p.handle)} ${icon('ArrowUpRight',16)}</a>`).join('')}</div>`
 }
+function footer(year){
+ const social=Object.values(profiles).filter(p=>p.handle.length>1).map(p=>`<a href="${p.url}" ${exterior} aria-label="${p.name} de ${esc(p.handle)}">${icon(p.name,21)}${p.name}</a>`).join('')
+ const wave='<svg width="34" height="24" viewBox="0 0 34 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M1 11v2M5 8v8M9 3v18M13 6v12M17 11v2M21 8v8M25 4v16M29 9v6M33 11v2"/></svg>'
+ const logo=$('header .marca svg').outerHTML
+ return `<div class="limite pie">
+   <div class="linea-pie"><h2 id="contact-label">${wave}Contacto</h2><a href="#inicio" class="al-inicio" aria-label="Volver arriba" title="Volver arriba">${icon('ArrowUp',22)}</a></div>
+   ${email?`<div class="mail-pie"><a href="mailto:${esc(email)}">${esc(email)}</a>${button('copy-email','Copiar correo','Copy','copiar',21)}</div>`:''}
+   <div class="redes-pie">${social}</div>
+   <div class="firma"><a href="#inicio" aria-label="Bruno Horna, inicio">${logo}</a><span>© ${year} Bruno Horna</span></div>
+ </div>`
+}
+async function copyEmail(el){
+ try{
+  await navigator.clipboard.writeText(email)
+  el.innerHTML=icon('Check',21);toast('Correo copiado')
+  setTimeout(()=>el.innerHTML=icon('Copy',21),1800)
+ }catch{
+  const range=document.createRange();range.selectNodeContents($('.mail-pie a'))
+  const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range)
+  toast('Seleccioná Copiar para guardar el correo')
+ }
+}
 let ro,signal
 function render(){
  const profile=model.profile||{}, def=profile.design||'club'
- const chosen=editor?def:(params.get('d')||read('design',def))
+ const chosen=editor?def:(params.get('d')||read(designKey(),def))
  design=designList.some(d=>d[0]===chosen)?chosen:'club'
  doc.dataset.design=design
  doc.dataset.tema=theme
@@ -229,7 +261,7 @@ function render(){
  rail('proximos','Próximos eventos','proximos',upcoming.map(upcomingCard).join(''),allLinks('all'))+
  rail('links','Mis links','links',links.map(linkCard).join(''),allLinks('links'))+
  socialSection()
- $('#contacto').innerHTML=`<div class="pie"><h2>Contacto</h2>${contactLinks()}</div><div class="credito"><span>© ${date.slice(0,4)} Bruno Horna</span><a href="#inicio">Volver arriba ${icon('ArrowUp',16)}</a></div>`
+ $('#contacto').innerHTML=footer(date.slice(0,4))
  ro?.disconnect();signal?.abort();signal=new AbortController()
  ro=new ResizeObserver(entries=>entries.forEach(t=>updateRail(t.target)))
  $$('.pista').forEach(wireRail)
@@ -319,7 +351,7 @@ function showDetail(id){
 }
 function showDialog(title,body,style=''){
  modal.className=style
- modal.innerHTML=`<div class="dialogTop"><h2 id="dlgTitle">${title}</h2>${button('close','Cerrar','X','close',20)}</div><div class="cuerpo">${body}</div>`
+ modal.innerHTML=`<div class="dialogTop"><h2 id="dlgTitle">${esc(title)}</h2>${button('close','Cerrar','X','close',20)}</div><div class="cuerpo">${body}</div>`
  modal.showModal();modal.scrollTop=0
 }
 let activeFilter='all'
@@ -359,8 +391,12 @@ document.addEventListener('click',ev=>{
     if(p.design){
       if(editor) model.profile.design=p.design
       else{
-        remember('design',p.design)
-        if(params.has('d')){params.delete('d');try{history.replaceState(null,'',location.pathname+location.hash)}catch{}}
+        remember(designKey(),p.design)
+        if(params.has('d')){
+         params.delete('d')
+         const qs=params.toString()
+         try{history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)}catch{}
+        }
       }
       render()
     }
@@ -374,6 +410,7 @@ document.addEventListener('click',ev=>{
  }
  if(el.closest('dialog')&&el.getAttribute('href')?.startsWith('#'))el.closest('dialog').close()
  switch(p.act){
+  case 'copy-email':copyEmail(el);break
   case 'channel-preview':showDialog('Canal de difusión','<p>Esta es una vista previa. En el editor, abrí Canal y elegí Editar canal para agregar tu foto y el enlace de invitación.</p>');break
   case 'close':el.closest('dialog').close();break
   case 'next':case 'prev':jump(el.closest('section').querySelector('.pista'),p.act==='next'?1:-1);break
@@ -388,10 +425,10 @@ for(const dlg of [modal,detail])dlg.addEventListener('click',ev=>{
 })
 document.addEventListener('keydown',ev=>{
  if(ev.key==='Escape'&&modal.open&&!detail.open&&ev.target.id==='q'){ev.preventDefault();modal.close();return}
- if((ev.key==='/'||(ev.key==='k'&&(ev.ctrlKey||ev.metaKey)))&&!modal.open&&!detail.open){ev.preventDefault();find('search')}
+ if((ev.key==='/'||(ev.key==='k'&&(ev.ctrlKey||ev.metaKey)))&&!modal.open&&!detail.open&&$('#acciones button')){ev.preventDefault();find('search')}
 })
 document.addEventListener('error',e=>{
- const img=e.target;if(img.tagName==='IMG'&&!img.dataset.fallback){img.dataset.fallback='true';img.src='assets/img4.webp'}
+ const img=e.target;if(img.tagName==='IMG'&&!img.dataset.fallback){img.dataset.fallback='true';img.src=published?emptyPhoto:'assets/img4.webp'}
 },true)
 if(editor)window.addEventListener('message',e=>{
  if(e.source!==parent||(e.origin!==location.origin&&!(location.protocol==='file:'&&e.origin==='null'))||e.data?.type!=='bruno-preview'||!Array.isArray(e.data.data?.events))return
@@ -400,5 +437,66 @@ if(editor)window.addEventListener('message',e=>{
  render()
  if(e.data.section==='channel')window.scrollTo({top:0,behavior:'instant'})
 })
-addEventListener('scroll',updateNav,{passive:true})
-render()
+const isRecord=value=>value&&typeof value==='object'&&!Array.isArray(value)
+const hasTextFields=(record,fields)=>isRecord(record)&&fields.every(field=>typeof record[field]==='string')
+const isList=(value,validItem)=>Array.isArray(value)&&value.every(validItem)
+const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(+day(value))&&day(value).toISOString().slice(0,10)===value
+function validPublication(payload){
+ if(!Number.isSafeInteger(payload?.version)||payload.version<=0)return false
+ const data=payload.data
+ return hasTextFields(data?.profile,['email','instagram','tiktok','design'])&&typeof data.profile.hidePast==='boolean'&&
+  hasTextFields(data.channel,['url','image'])&&
+  isList(data.events,e=>hasTextFields(e,['id','title','date','end','venue','city','province','url','image','cover'])&&
+   validDate(e.date)&&(!e.end||validDate(e.end))&&typeof e.featured==='boolean'&&typeof e.upcoming==='boolean')&&
+  isList(data.links,l=>hasTextFields(l,['title','url','image']))&&
+  ['instagram','tiktok'].every(type=>isList(data[type],p=>hasTextFields(p,['url','image'])))
+}
+async function loadPublication(){
+ const controller=new AbortController()
+ const timeout=setTimeout(()=>controller.abort(),4500)
+ try{
+  const response=await fetch(publicUrl,{method:'GET',credentials:'omit',cache:'no-store',signal:controller.signal})
+  if(response.ok){
+   const payload=await response.json()
+   if(payload?.version===0&&payload.data===null)return payload
+   if(validPublication(payload)){
+    remember(publicCache,JSON.stringify(payload))
+    return payload
+   }
+  }
+ }catch{}finally{clearTimeout(timeout)}
+ try{
+  const cached=JSON.parse(read(publicCache,'null'))
+  if(validPublication(cached))return cached
+ }catch{}
+ return null
+}
+async function loadSample(){
+ if(!model.mostrarMuestra||params.get('demo')==='0'||params.get('preview')==='1')return
+ await new Promise(resolve=>{
+  const script=document.createElement('script')
+  script.src='contenido/muestra.js'
+  script.onload=script.onerror=resolve
+  document.body.append(script)
+ })
+ model=window.BRUNO
+}
+async function start(){
+ if(!editor&&/^https?:$/.test(location.protocol)){
+  home.innerHTML='<p class="limite vacio" role="status">Cargando agenda…</p>'
+  const publication=await loadPublication()
+  if(!publication){
+   home.innerHTML='<p id="eventos" class="limite vacio" role="status">No pudimos cargar la agenda. Volvé a intentar en unos minutos.</p>'
+   return
+  }
+  if(publication.version>0){
+   published=true
+   model=window.BRUNO=publication.data
+  }else await loadSample()
+ }else if(!editor)await loadSample()
+ render()
+ const anchor=location.hash.slice(1)
+ if(anchor)document.getElementById(anchor)?.scrollIntoView({behavior:'instant'})
+ addEventListener('scroll',updateNav,{passive:true})
+}
+start()
